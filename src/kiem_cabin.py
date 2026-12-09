@@ -197,7 +197,8 @@ def todo5_bai3_cau_truc(L):
       longmaytrai (0–4) nhỏ hơn longmayphai (5–9).
     Gộp các frame liền nhau bằng gop_frame() để báo theo đoạn.
     """
-    pass
+    from qc_dms_bai3 import todo5_bai3_cau_truc as _run
+    _run(L, flag, gop_frame)
 
 def todo6_bai2_mat_na(L):
     """TODO-6 (Bài 2, mặt nạ dây an toàn; category 'seatbelt', attributes part/seat).
@@ -241,7 +242,8 @@ def tuychon_oms_nang_cao(L):
 def tuychon_bai3_vi_tri(L):
     """(+) điểm ngoài hộp mặt; skeleton nhảy > 10% bề rộng mặt giữa hai frame;
     thứ tự dọc mắt < mũi < miệng (mức thấp: mặt ngửa với camera táp-lô là hợp lệ)."""
-    pass
+    from qc_dms_bai3 import tuychon_bai3_vi_tri as _run
+    _run(L, flag, diem_dung_duoc, gop_frame)
 
 # =====================================================================
 def main():
