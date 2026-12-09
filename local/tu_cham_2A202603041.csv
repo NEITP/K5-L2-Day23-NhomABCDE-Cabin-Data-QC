@@ -1,0 +1,7 @@
+﻿nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,1,"Đã đối chiếu protocol mẫu Day 16 trên COCO 2017, gồm tách dev/pool và tiêu chí bỏ sót person dưới 32 px; chưa có kết quả thu cá nhân để đối chiếu.","Chốt một lỗi mục tiêu, lưu danh sách 10 ảnh đã chọn và ghi nguồn dữ liệu."
+Synthetic & domain gap,Day 17–18,1,"Gói Day 17 có 30 ảnh phủ nhãn CARLA; gói Day 18 có hai cấu hình real_only/synth_only, chưa có bảng AP50 để định lượng domain gap.","Chạy hai cấu hình trên cùng tập test thật, ghi chênh lệch AP50 và lưu một ảnh có lỗi."
+Pipeline & active learning,Day 19,2,"Kết quả Day 19 trên cùng 30 ảnh test ghi mAP50 từ 55,8% (vòng 0, 20 ảnh train) lên 65,7% (vòng 1, 35 ảnh train).",Rà các trường hợp truck còn bỏ sót để lập danh sách mẫu cho vòng tiếp theo.
+Road elements & SVM,Day 20,2,Hai bản xuất CVAT của lab Road Elements & SVM (Day 11) có 16 ảnh camera trước và 12 ảnh fisheye; chưa có kết quả SVM riêng của Day 20 để đối chiếu.,Kiểm lại một ca phân lớp road elements sai và ghi đặc trưng liên quan.
+Gán nhãn DMS & OMS,Day 21–22,2,Đối chiếu ảnh gốc và lớp phủ để phát hiện mask dây phủ tay và đảo vai/hông.,Rà lại một polygon bị bàn tay che và một ca khoanh tay hợp lệ.
+"Cabin: thu, đồng ý, script QC",Day 23,2,"Đối chiếu 24 cờ OMS (11/11 mức cao); bản nhóm có 19 issue OMS, 73 cờ cả lô và đạt 40/40 phần bắt buộc trên CAB-L01.","Kiểm lại các ca I-006, I-009 và I-014 sau khi sửa nhãn rồi tái chạy QC."
