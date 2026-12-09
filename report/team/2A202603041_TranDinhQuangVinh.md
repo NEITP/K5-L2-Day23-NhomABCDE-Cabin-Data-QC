@@ -21,19 +21,24 @@ Sơ đồ camera trần lấy từ `so_do_ghe.json` của từng lô. S1 và S3 
 
 Hai cờ thiếu mặt nạ ngoài đáp án bắt buộc đều có căn nguyên đã được nhận diện ở quy tắc khác. Ảnh 3 cần sửa seat của person #19, ảnh 13 cần gán `belt=unknown` cho person #73. Cờ ghế trẻ em trống ở ảnh 1 và 16 được xác nhận là hợp lệ khi mở ảnh. Ảnh 2 có thêm cờ hông thuộc S4, cùng căn nguyên với trùng ghế trong đáp án.
 
-Grader toàn nhánh trước triển khai cho precision 26,7%, recall 30,8% trên phần bắt buộc. Sau triển khai đạt 33,3% và 46,2% (12/26). Grader tính cả TODO-1 đến TODO-5 và checker hồ sơ cơ bản của nhánh hiện tại. Đã chạy qua 8 bài kiểm thử có sẵn trong repo và 10 tình huống mô phỏng, gồm kiểm ngưỡng giao đúng 30%, cổ tay Occluded và các điều kiện biên của pose.
+Trước khi hợp nhất, báo cáo CAB-L01 trên nhánh Vinh ghi precision 26,7% và recall 30,8% trước triển khai. Sau khi bổ sung phần OMS, hai chỉ số toàn nhánh đạt 33,3% và 46,2% (12/26) cho phần bắt buộc. Phần OMS đã qua 8 bài kiểm thử có sẵn và 10 tình huống mô phỏng, gồm ngưỡng giao đúng 30%, cổ tay Occluded và các điều kiện biên của pose.
+
+Sau khi hợp nhất lên `main`, script tích hợp đạt **40/40 điểm phần bắt buộc trên CAB-L01**, với precision **92,9%** và recall **100%** (26/26). Phần điểm cộng khớp 5/5 lỗi có đáp án. Xem [báo cáo nhóm](group_report.md) để đối chiếu kết quả tích hợp.
 
 ## Kiểm ảnh CAB-B01
 
-Chạy [report CAB-B01](../../ket-qua/report_CAB-B01.csv) trên nhánh Vinh, thu được 24 cờ OMS gồm 11 mức cao, 7 mức trung bình và 6 mức thấp. Dùng `src/xem.py oms` để mở ảnh, so ảnh gốc với lớp phủ COCO/pose và đối chiếu dòng CSV khi cần. [Danh sách bàn giao cho Khoa](../../ket-qua/issue_list_OMS_Vinh.csv) có quyết định cho cả 24 cờ và ảnh cắt tương ứng. Các mã `OMS-01` đến `OMS-11` bao phủ 11/11 cờ OMS mức cao. Trong 24 cờ có 19 dòng dẫn tới nhãn cần chỉnh và 5 dòng được xác nhận hợp lệ. Một số dòng cùng chỉ tới một căn nguyên.
+[Report CAB-B01 trên `main`](../../ket-qua/report_CAB-B01.csv) là bản tích hợp **73 cờ**, gồm 29 Hồ sơ, 20 DMS và 24 OMS. Phần OMS có 11 cờ mức cao, 7 mức trung bình và 6 mức thấp.
 
-- [OMS-06](../../ket-qua/issue/OMS-06.png). Ảnh 21 cho thấy tay che dây. Cổ tay 10 tại (996.8, 597) nằm trong polygon #146, cần chỉnh phần polygon phủ bàn tay.
-- [OMS-10](../../ket-qua/issue/OMS-10.png) và [OMS-20](../../ket-qua/issue/OMS-20.png). Ảnh 33 có vật chắn trước ngực, hai vai Occluded. Nhãn cần sửa là `belt=unknown`.
-- [OMS-11](../../ket-qua/issue/OMS-11.png) và [OMS-23](../../ket-qua/issue/OMS-23.png). Người trong ảnh 38 nghiêng đầu về phía S4, hông ở S3. Giữ mặt nạ #247 và đổi seat của person #246 về S3.
-- [OMS-21](../../ket-qua/issue/OMS-21.png) và [OMS-22](../../ket-qua/issue/OMS-22.png). Ảnh 36 thấy trẻ trong ghế nhưng thiếu hộp person. Ảnh 37 thấy ghế trống, giữ nguyên.
+Trước khi hợp nhất, lần chạy riêng của nhánh Vinh có 85 cờ toàn lô. Vinh đã kiểm đủ 24 cờ OMS (`OMS-01`–`OMS-24`) bằng `src/xem.py oms`, so ảnh gốc với lớp phủ COCO/pose và đối chiếu CSV. Sau khi gộp các cờ cùng căn nguyên và chuẩn hóa mã, [danh sách issue của nhóm](../../ket-qua/issue_list.csv) ghi **19 mục OMS `I-001`–`I-019`**, gồm 14 lỗi thật và 5 trường hợp hợp lệ. Các mục `I-001`–`I-011` bao phủ 11/11 cờ OMS mức cao.
+
+- Ảnh 21 cho thấy tay che dây. Cổ tay 10 tại (996.8, 597) nằm trong polygon #146, cần chỉnh phần polygon phủ bàn tay. [I-006](../../ket-qua/issue/oms_21_ann146_145_mat_na_phu_tay.png)
+- Ảnh 33 có vật chắn trước ngực, hai vai Occluded. Nhãn cần sửa là `belt=unknown`. [I-010](../../ket-qua/issue/oms_33_ann219_che_nguc_belt.png)
+- Người trong ảnh 38 nghiêng đầu về phía S4, hông ở S3. Giữ mặt nạ #247 và đổi seat của person #246 về S3. [I-011](../../ket-qua/issue/oms_38_ann246_seat_theo_hong.png)
+- Ảnh 36 thấy trẻ trong ghế và thiếu hộp person. Ảnh 37 thấy ghế trống, giữ nguyên nhãn. [I-014](../../ket-qua/issue/oms_36_ann237_thieu_tre.png) · [I-018](../../ket-qua/issue/oms_37_ann242_ghe_tre_trong.png)
+- Ảnh 31 thấy rõ dây chéo. Cờ `belt_khong_can_cu` xuất hiện vì thiếu pose ở cùng người. Giữ nhãn dây và bổ sung skeleton. [I-015 và I-009](../../ket-qua/issue/oms_31_ann206_thieu_pose.png)
 - Mẫu đối chứng CAB-B01 gồm trẻ trong ghế ở ảnh 14 và 25, người khoanh tay ở ảnh 24. Cả ba ảnh đều không phát sinh cờ OMS.
 
-Đề xuất riêng cho phần OMS là `Rework` rồi chạy lại QC. Các vị trí ưu tiên gồm mặt nạ phủ tay, pose đảo trái–phải và trẻ thiếu hộp person. Checker dùng cổ tay làm điểm kiểm tra nên có thể bỏ lọt che khuất ở pixel khác. Ghế theo hông cần hai mốc hông có tọa độ để đối chiếu. Quyết định lô cuối do nhóm tổng hợp ở Ô 4.
+Nhóm quyết định `Rework` tại [Ô 4](group_report.md#4-quyết-định-lô-release--hold--rework). Các vị trí OMS ưu tiên gồm mặt nạ phủ tay, pose đảo trái–phải và trẻ thiếu hộp person. Checker dùng cổ tay làm điểm kiểm tra nên có thể bỏ lọt che khuất ở pixel khác. Ghế theo hông cần hai mốc hông có tọa độ để đối chiếu.
 
 ## Kiểm chéo nhánh hồ sơ của Tiến
 
