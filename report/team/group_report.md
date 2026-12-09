@@ -1,24 +1,57 @@
 # Hồ sơ gói dữ liệu cabin GĐ2 — Ô 4: QC tự động (lô CAB-B01)
 
-Người lập: ……   Ngày: ……   Guideline: Day21-DMS Gán nhãn và kiểm tra · Day22-OMS và kiểm tra
+Người lập: Phùng Danh Khoa (QA Lead · 2A202603206) & Đinh Quốc Tiến (Lead · 2A202603028), Nhóm NhomABCDE · K5-L2   Ngày: 2026-12-09   Guideline: Day21-DMS Gán nhãn và kiểm tra · Day22-OMS và kiểm tra
 
 ## 1. Máy quét gì
+
+Script QC tự động (`src/kiem_cabin.py` tích hợp 4 mô-đun `src/qc_hoso.py`, `src/qc_dms_ev_ear.py`, `src/qc_dms_bai3.py`, `src/qc_oms.py`) đã kiểm chứng đạt **precision 92,9%, recall 100,0% (26/26, 40/40 điểm)** phần bắt buộc và **recall 100,0% (5/5)** phần điểm cộng trên `luyen/CAB-L01`, rồi quét toàn bộ `lo/CAB-B01` theo đủ 3 phần:
+- **Hồ sơ (`qc_hoso.py` + `hoso_danh_tinh_co_ban`):** danh tính cơ bản & nâng cao (tên thật hoa/thường, tọa độ kinh/vĩ độ có và không có chữ `GPS`, biển số xe; đã tinh chỉnh tránh cờ nhầm `"GPS tắt"`), kiểm tra phiếu đồng ý chỉ trên `source=real` (thiếu phiếu, không tồn tại, sai người, thiếu 1/6 ô tick, nhân viên tick hộ, đã rút đồng ý), chia tập (`synth` ở `test`, rò rỉ người giữa `train`/`test`) và ma trận phủ 3×5 theo `muc_tieu.json` (mục tiêu 10 clip thật/ô).
+- **DMS (`qc_dms_ev_ear.py` + `qc_dms_bai3.py` + `dms_bang_su_kien`):** bảng sự kiện (`end < start`, quá ngắn, chồng lấn cùng loại), đối chiếu 2 chiều `events.csv` ↔ `frames.csv`, giá trị nhãn ngoài `GIA_TRI`, EAR theo ngưỡng trung vị riêng từng clip (`< 45%` mức mở), MAR hiệu chỉnh từ nền `mouth=closed` & đối chiếu kịch bản `kich_ban.csv`, cấu trúc & vị trí Bài 3 Facial Landmark 50 (trùng `point_id`, thiếu skeleton, `occluded+outside`, đảo trái/phải theo ảnh, điểm ngoài hộp mặt, nhảy điểm, thứ tự dọc bỏ qua `head=up`).
+- **OMS (`qc_oms.py` + `oms_bai1_co_ban`):** Bài 1 cơ bản (thiếu `seat`/`age`/`belt`, trẻ ở ghế lái `S1`, trùng ghế trừ cặp hợp lệ `adult+child`), Bài 2 mặt nạ dây an toàn (thiếu `diagonal`, mặt nạ phủ cổ tay Visible, mặt nạ trùng > 30%), Bài 4 Pose 17 điểm (thiếu pose, `occluded+outside`, thiếu `UNCERTAIN_SCOPE` khi `< 6` điểm Visible còn mốc đầu, đảo L/R vai/hông theo ảnh — không cờ khoanh tay), và OMS nâng cao (`seat_theo_hong` theo `so_do_ghe.json`, `belt_khong_can_cu`, `ghe_tre_lech`, `ghe_tre_khong_tre`).
+
 | Phần | Số mục quét | Số cờ | Cờ mức cao |
-|---|---|---|---|
-| Hồ sơ (manifest, phiếu, chia tập, ma trận) | … dòng | … | … |
-| DMS (frame, sự kiện, Bài 3) | … clip / … frame | … | … |
-| OMS (Bài 1, 2, 4) | … ảnh / … nhãn | … | … |
+|---|---|---:|---:|
+| Hồ sơ (manifest, phiếu, chia tập, ma trận) | 354 dòng manifest (300 thật, 54 synthetic) · 56 phiếu · 110 người · 15 ô ma trận | 29 | 26 |
+| DMS (frame, sự kiện, Bài 3) | 8 clip / 2.880 frame (11 sự kiện · 143.695 dòng điểm Bài 3) | 20 | 12 |
+| OMS (Bài 1, 2, 4) | 40 ảnh / 264 nhãn (96 skeleton pose · 1.632 dòng điểm) | 24 | 11 |
+| **Tổng cộng** | **354 dòng hồ sơ · 8 clip DMS · 40 ảnh OMS** | **73** | **49** |
+
+*Chi tiết phân bố 73 cờ theo mức độ:* **49 cờ `cao`** (26 Hồ sơ, 12 DMS, 11 OMS), **18 cờ `tb`** (3 Hồ sơ, 8 DMS, 7 OMS), và **6 cờ `thap`** (6 `ghe_tre_khong_tre` ở OMS). Toàn bộ số liệu khớp tuyệt đối với bản tái tạo `ket-qua/report_CAB-B01.csv`.
 
 ## 2. Người xem gì
-- Đã mở ảnh/video: … cờ (cách chọn: tất cả cờ OMS mức cao + mẫu các phần còn lại; tổng ít nhất 20 cờ).
-- Trong số đã mở: … lỗi thật, … hợp lệ  ->  precision ước lượng = … %.
-- Mẫu kiểm tay ngoài cờ (ảnh/clip KHÔNG bị cờ): … mục, thấy … lỗi -> ước lượng lỗi lọt ≈ …
+
+- **Đã mở ảnh/video/bảng kiểm tay:** **48 cờ** (tổng hợp chuẩn hóa tại `ket-qua/issue_list.csv`, mã `I-001`–`I-048`, kèm 33 ảnh cắt/biểu đồ bằng chứng trong `ket-qua/issue/` — 48/48 dòng khớp đúng đối tượng, vị trí và mã quy tắc trong `report_CAB-B01.csv`).
+  - *Cách chọn mẫu:* lấy **100% cờ OMS mức `cao` (11/11 cờ: `I-001`–`I-011`)**, thêm **8 cờ OMS mức `tb`/`thap`** (`I-012`–`I-019`, phối hợp Trần Đình Quang Vinh mở đủ toàn bộ 24 cờ OMS, trong đó có 5 ca `ghe_tre_khong_tre` và 1 ca `belt_khong_can_cu` ở `oms_0031`), **15 cờ DMS & Bài 3** (`I-020`–`I-034`, tổng hợp xác nhận từ Trần Phạm Hoàng Phong và Nguyễn Công Quý, phủ đủ mọi loại lỗi sự kiện, EAR, MAR và landmark 50), và **14 cờ Hồ sơ** (`I-035`–`I-048`, phối hợp Đinh Quốc Tiến phủ đủ mọi nhóm lỗi danh tính, phiếu đồng ý, chia tập và ma trận phủ).
+- **Trong số 48 cờ đã mở:** **43 lỗi thật (`loi_that`)**, **5 hợp lệ (`hop_le`: `I-015`, `I-016`, `I-017`, `I-018`, `I-019`)** -> **precision ước lượng = 89,6% (43/48)**.
+  - Nhóm cờ mức `cao` trong mẫu kiểm tay đạt **100% lỗi thật**, tuy nhiên mở ảnh đã phát hiện **3 ca "cờ đúng nhưng sửa khác chỗ"**: `I-010` (`oms_0033` #219 bị che ngực phải đổi `belt=unknown`, không vẽ mặt nạ), `I-011` (`oms_0038` #246 nghiêng đầu sang S4 nhưng hông ở S3 nên chỉ sửa `seat=S3`, không vẽ thêm mặt nạ S4), và `I-023` (`cab_1003` frame `154–171` bị lóa tròng kính trái làm xẹp landmark `mattrai`, mắt thật vẫn mở nên sửa điểm Bài 3, giữ nguyên `eye=open`).
+  - Ở nhóm cờ `tb`/`thap`, có **1 cờ nhầm thứ phát** là `I-015` (`oms_0031` #206 bị `belt_khong_can_cu` chỉ vì thiếu pose `I-009` dù dây và mặt nạ `#207/#208` rất rõ) và **4 ghế trẻ em trống hợp lệ** (`I-016`–`I-019`), trong khi `I-014` (`oms_0036`) lại là lỗi thật nghiêm trọng bỏ sót hoàn toàn trẻ nhỏ.
+- **Mẫu kiểm tay ngoài cờ (ảnh/clip KHÔNG bị cờ):**
+  - *OMS (Phùng Danh Khoa kiểm bằng `src/xem.py oms`):* mở kiểm tay **16 ảnh OMS hoàn toàn không có cờ** (`oms_0001`, `0002`, `0004`, `0005`, `0006`, `0008`, `0011`, `0013`, `0016`, `0020`, `0025`, `0027`, `0030`, `0032`, `0035`, `0040`) và **6 ảnh chứa ca ngoại lệ hợp lệ không bị cờ nhầm** (`oms_0007` bế trẻ, `0014` ghế trẻ em có trẻ, `0022` tay đè dây đã tách 2 polygon, `0024` khoanh tay bắt chéo cổ tay, `0029` `UNCERTAIN_SCOPE` hợp lệ, `0034` che chân vẫn thấy dây) — tổng **22 ảnh OMS ngoài cờ** -> **0 lỗi lọt** -> ước lượng tỷ lệ lỗi lọt OMS ngoài cờ **≈ 0%** (cận trên 95% theo quy tắc 3/N với N=22 là `< 13,6%`).
+  - *DMS (Nguyễn Công Quý & Phùng Danh Khoa kiểm chéo bằng `src/xem.py dms` và `ear`):* kiểm tay 6 frame rải đầu/giữa/cuối trên **2 clip không có cờ Bài 3** (`cab_1003` frame 30, 160, 300; `cab_1008` frame 50, 150, 250) cộng thêm đoạn nói chuyện `cab_1005` frame 80 và đối chứng `cab_1006` frame 155 (`head=up` hợp lệ) -> **0 lỗi cấu trúc Bài 3 lọt**, nhưng ghi nhận **2 lỗi mà riêng quy tắc cấu trúc Bài 3 không thấy** là lóa kính xẹp mắt trái (`cab_1003` `154–171`, được TODO-4 `ear_vs_nhan` bắt ở `I-023`) và ngáp bỏ sót 52 frame (`cab_1008` `124–175`, được điểm cộng `mar_vs_nhan` bắt ở `I-028`). Sau khi gộp đủ 4 mô-đun (gồm cả quy tắc nâng cao), **0 lỗi lọt mới** được ghi nhận trên các đoạn ngoài cờ.
+  - *Cảnh báo lỗi lọt nếu bỏ qua 4 nhóm nâng cao:* nếu chỉ chạy 7 TODO bắt buộc, tối thiểu **5 lỗi thật quan trọng sẽ bị lọt**, gồm bỏ sót trẻ nhỏ trong ghế trẻ em (`I-014`, `oms_0036`), ngáp bỏ sót (`I-028`, `cab_1008`), lệch ghế trẻ em (`I-013`, `oms_0015`), và 3 lỗi lộ định danh nâng cao (`I-036`, `I-038`, `I-039`).
 
 ## 3. Rủi ro đã biết (nói thật phần còn lọt)
-- Loại lỗi script không thấy được: … (ví dụ: box lỏng, nhãn thiếu hẳn, …)
-- Quy tắc còn báo nhầm nhiều: … (vì sao, định sửa thế nào)
+
+- **Loại lỗi script không thấy được:**
+  - *Độ chặt box và biên mặt nạ:* box `person`/`child_seat`/`item` vẽ lỏng hoặc cắt cụt nhẹ (script không so ảnh gốc), mặt nạ `seatbelt` vẽ lệch nhẹ khỏi dải dây thật nhưng không phủ cổ tay và không chồng mặt nạ khác.
+  - *Bỏ sót nhãn hoàn toàn:* thiếu hẳn box `item` bỏ quên trên ghế/sàn, hoặc thiếu hẳn box `person` của hành khách ngồi ghế thường (không có `child_seat` lẫn mặt nạ dây làm điểm neo nên không quy tắc nào bắt được).
+  - *Nhầm thuộc tính không gây mâu thuẫn chéo:* gán nhầm `belt=not_fastened` khi người có thắt dây (do không vẽ mặt nạ nên `thieu_mat_na` không báo), nhầm `age=adult/child` ở hàng ghế sau `S3–S5`, hoặc nhầm nhãn `head` (`left`/`right`) và `gaze` (`road`/`mirror`/`cluster`/`side`) trong DMS ngoài sự kiện `phone`.
+  - *Sai lệch nhỏ & PII trong nội dung gốc:* sai lệch landmark Bài 3/pose Bài 4 dưới 10% bề rộng mặt và còn trong hộp mặt; thông tin cá nhân nhúng trong EXIF của tệp `.mp4`/`.jpg` hoặc hiển thị trực tiếp trên ảnh/âm thanh (thẻ tên, lời nói) không có trong `manifest.csv`.
+- **Quy tắc còn báo nhầm nhiều (vì sao, định sửa thế nào):**
+  - `ghe_tre_khong_tre` (*precision 1/5 = 20% trên các ca độc lập, 1/6 nếu tính cả ca trùng `oms_0015`*): báo cả 4 ghế trẻ em trống hoàn toàn hợp lệ (`I-016`–`I-019`) và bắn thêm trên `oms_0015` (căn nguyên là `ghe_tre_lech` `I-013`) vì script chỉ đọc JSON, không nhìn được ảnh. *Hướng sửa:* giữ mức `thap`, loại trừ `child_seat` đã có `person` giao diện tích lớn (nhường cho `ghe_tre_lech`), và bổ sung bước phân loại chiếm chỗ vùng lòng ghế.
+  - `belt_khong_can_cu` (*precision 1/2 = 50% trên CAB-B01*): trong `src/qc_oms.py`, điều kiện kiểm vai Visible không bỏ qua trường hợp `pose` rỗng nên ca thiếu skeleton `oms_0031` (#206) phát sinh cờ nhầm thứ phát (`I-015`) dù dây nhìn thấy rất rõ. *Hướng sửa:* chỉ kiểm `belt_khong_can_cu` khi `person` đã có skeleton (`if pose:`).
+  - `thieu_mat_na` & `seat_theo_hong`: dễ bắn cờ thứ phát cùng lúc với căn nguyên khác (`I-010` che ngực, `I-011` sai `seat` theo đầu, `I-001` trùng ghế) — bắt buộc mở ảnh xác nhận nguyên nhân gốc trước khi sửa.
+  - `lech_kich_ban`: chỉ so tổng số sự kiện cấp clip, phụ thuộc kịch bản ghi trong `kich_ban.csv` nên không bắt được hành vi phát sinh ngoài kịch bản (như cơn ngáp thật trong `DMS-08` ở `cab_1008`, `I-028`) và báo thêm cờ thứ phát khi đã có lỗi sự kiện chi tiết (`cab_1003`, `cab_1005`, `cab_1007`).
 
 ## 4. Quyết định lô: Release / Hold / Rework
-- Quyết định: ……
-- Lý do (dẫn mã issue): ……
-- Việc phải xong trước khi gửi khách: ……
+
+- **Quyết định:** **Rework** (Trả lô làm lại — KHÔNG bàn giao khách hàng, KHÔNG đưa vào tập huấn luyện/đánh giá).
+- **Lý do (dẫn mã issue):**
+  1. **Vi phạm pháp lý & bảo mật dữ liệu (Blocker tuyệt đối):** 5 clip của `P021` (phiếu `C021` đã rút đồng ý từ `2026-12-01`) vẫn nằm trong lô (`I-043`); 2 clip thật thiếu phiếu đồng ý (`I-040`, `I-041`), 1 clip gắn sai chủ phiếu (`I-042`), 9 clip dùng phiếu thiếu mục rút lại hoặc do nhân viên tick hộ (`I-044`, `I-045`); 5 dòng lộ thông tin định danh gồm tên thật, tọa độ GPS và biển số xe (`I-035`–`I-039`).
+  2. **Sai lệch chia tập & thiếu độ phủ kiểm thử (Blocker chất lượng mô hình):** 3 ảnh `synth` lọt vào tập `test` (`I-046`), rò rỉ dữ liệu người `P002` xuất hiện ở cả `train` và `test` (`I-047`), và 3 ô ma trận phủ chưa đạt mục tiêu 10 clip thật — đặc biệt `khau_trang|nang_gat` trống hoàn toàn 0/10 (`I-048`).
+  3. **Lỗi nhãn an toàn nghiêm trọng & sai cấu trúc OMS/DMS:** Bỏ sót hoàn toàn trẻ nhỏ trong ghế trẻ em (`I-014` — rủi ro trực tiếp cho tính năng cảnh báo bỏ quên trẻ), gán sai tài xế thành trẻ (`I-002`), sai ghế/trùng ghế (`I-001`, `I-011`, `I-013`), đoán dây an toàn khi bị che ngực (`I-010`), mặt nạ dây phủ tay/thiếu/trùng (`I-004`, `I-005`, `I-006`), pose thiếu/đảo L-R/lỗi trạng thái (`I-007`, `I-008`, `I-009`, `I-012`), cùng 15 lỗi thật ở DMS & Bài 3 (`I-020`–`I-034`, nổi bật là bỏ sót sự kiện `eyes_closed` `I-022`, bỏ sót ngáp 52 frame `I-028`, sai nhãn mắt nhắm `I-024`, lóa kính xẹp landmark `I-023`, và thiếu 61 frame skeleton `longmayphai` `I-031`).
+- **Việc phải xong trước khi gửi khách:**
+  1. **[P0 · Pháp lý & PII — Data Ops / Team model]:** Xóa vĩnh viễn 5 clip của `P021` cùng nhãn và lập biên bản xóa (`I-043`); cách ly (quarantine) 11 clip chưa đủ phiếu hợp lệ (`I-040`, `I-041`, `I-044`, `I-045`) và xác minh đổi lại `consent_id` cho `cab_2094.mp4` (`I-042`); đổi tên tệp giả danh và xóa sạch tọa độ GPS, biển số xe (`I-035`–`I-039`).
+  2. **[P1 · Chia tập — Team model]:** Chuyển `syn_0001.png`–`syn_0003.png` từ `test` sang `train` (`I-046`) và gom toàn bộ 6 clip của `P002` về cùng một tập (`I-047`).
+  3. **[P1 · Rework nhãn OMS & DMS — Annotation team]:** Sửa toàn bộ 14 lỗi thật OMS (`I-001`–`I-014`, ưu tiên gán box+pose trẻ bị sót `I-014` và sửa đúng gốc `I-010`, `I-011`; giữ nguyên `I-015`–`I-019`) và toàn bộ 15 lỗi thật DMS/Bài 3 (`I-020`–`I-034`, đặc biệt giữ nguyên `eye=open` và chỉ sửa landmark `mattrai` ở ca lóa kính `I-023`).
+  4. **[P2 · Bổ sung ma trận phủ & Tái QC — Data Ops & QA]:** Thu bổ sung tối thiểu 15 clip thật cho 3 ô thiếu (10 clip `khau_trang|nang_gat`, 3 clip `khau_trang|dem_ir`, 2 clip `khau_trang|ham` — `I-048`), sau đó chạy lại `src/kiem_cabin.py` đảm bảo **0 cờ mức `cao`** và kiểm chéo ngẫu nhiên 10% mẫu trước khi duyệt **Release**.
