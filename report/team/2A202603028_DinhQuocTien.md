@@ -6,13 +6,45 @@
 
 ## Phần việc và bằng chứng
 
-<!-- Ghi chi tiết phần bạn đã làm và dẫn mã quy tắc / mã issue / bảng đã kiểm -->
-- Thiết lập fork public, phân nhánh và tích hợp `src/kiem_cabin.py` cùng các mô-đun `src/qc_*.py`.
-- Hoàn thành `TODO-1` (`thieu_phieu`, `phieu_khong_ton_tai`, `phieu_sai_nguoi`, `phieu_khong_hop_le`), `TODO-2` (`synth_trong_test`, `ro_ri_nguoi`, `o_thieu`) và phần nâng cao danh tính trong `src/qc_hoso.py`.
-- Xác nhận các cờ Hồ sơ trong `ket-qua/issue_list.csv`: *(điền danh sách mã issue I-xxx)*.
-- Kiểm chéo Ô 4 (`report/team/group_report.md`) và soát hồ sơ nộp trước hạn.
+1. **Thiết lập fork & điều phối nhánh:**
+   - Khởi tạo fork public, phân chia 5 nhánh (`feat/hoso-tien`, `feat/dms-ev-ear-phong`, `feat/dms-bai3-quy`, `feat/oms-vinh`, `feat/qa-khoa`), chuẩn hóa phân công trong `TEAM.md` và hướng dẫn nhiệm vụ từng thành viên (`docs/tasks/TASK_*.md`).
+2. **Code phần Hồ sơ bắt buộc (`TODO-1`, `TODO-2`) và Điểm cộng (`Danh tính nâng cao`):**
+   - Triển khai `src/qc_hoso.py` và nối vào `src/kiem_cabin.py`:
+     - `todo1_hoso_phieu`: kiểm phiếu đồng ý chỉ trên các dòng `source == "real"` (`thieu_phieu`, `phieu_khong_ton_tai`, `phieu_sai_nguoi`, `phieu_khong_hop_le` cho cả 3 trường hợp: `trang_thai == "da_rut"`, `nguoi_tick != "nguoi_tham_gia"`, thiếu 1 trong 6 ô tick `muc_dich`, `du_lieu`, `thoi_han`, `rut_lai`, `lien_he`, `don_vi`).
+     - `todo2_hoso_chia_tap_ma_tran`: kiểm `synth_trong_test` (bắt cả `source="synth"` lẫn `"synthetic"` nằm ở `test`), `ro_ri_nguoi` (`person_id` xuất hiện đồng thời ở `train` và `test`), và `o_thieu` (đếm clip thật theo lưới `muc_tieu.json`).
+     - `tuychon_danh_tinh_nang_cao`: bắt tên thật chữ thường có họ VN (`danh_tinh_ten_nang_cao`), tọa độ kinh/vĩ độ số thực không có nhãn GPS (`danh_tinh_gps_nang_cao`), và biển số xe VN (`danh_tinh_bien_so`), tách riêng `vi_tri="file"` / `"ghi_chu"`, không phát cờ trùng với `hoso_danh_tinh_co_ban`.
+   - Cập nhật `src/kiem_cabin.py`: bỏ lời gọi `hoso_thieu_phieu_co_ban` khỏi `main()` sau khi hoàn thành `TODO-1`, đồng thời tinh chỉnh `hoso_danh_tinh_co_ban` yêu cầu chữ `GPS` phải đi kèm tọa độ số thực để tránh cờ nhầm bẫy `"GPS tắt"`.
+   - Bổ sung bộ test & ca đối chứng hợp lệ trong `tests/test_qc_hoso.py` (`python -m unittest discover tests`: 11/11 tests PASS).
+3. **Kết quả kiểm thử trên lô luyện `luyen/CAB-L01`:**
+   - Khớp **100% lỗi Hồ sơ bắt buộc (`CAB-L01-030` đến `CAB-L01-042`)**: `ten_that` 1/1, `gps` 1/1, `thieu_phieu` 1/1, `phieu_da_rut` 1/1, `phieu_thieu_muc` 1/1, `synth_trong_test` 2/2, `ro_ri_nguoi` 1/1, `o_thieu` 3/3.
+   - **0 cờ nhầm** trên toàn bộ ca bẫy (`CAB-L01-032` `gps_bay`: `"GPS tắt"` và `CAB-L01-039` `synth_khong_phieu`: 21 ảnh synthetic không có `consent_id`). Precision bắt buộc đạt **100.0%**.
+4. **Xác nhận tay các cờ Hồ sơ trên lô chấm `lo/CAB-B01` (tổng 29 cờ Hồ sơ, 0 cờ nhầm):**
+   - Đối chiếu trực tiếp các bảng `lo/CAB-B01/hoso/{manifest,phieu_dong_y,chia_tap,nguoi_tham_gia}.csv` và `muc_tieu.json`; chọn các đại diện tiêu biểu chuyển QA Lead (Phùng Danh Khoa) ghép vào `ket-qua/issue_list.csv`:
+     - **Danh tính (5 cờ, 5 lỗi thật):**
+       - `Nguyen_Van_An_ngap.mp4` (`manifest.csv · cột file` · `danh_tinh_ten`): lộ tên thật trong tên file → đổi sang mã giả danh `P001_...`.
+       - `tran.thi.binh_dms03.mp4` (`manifest.csv · cột file` · `danh_tinh_ten_nang_cao`): lộ tên thật dạng chữ thường → đổi sang `P031_...`.
+       - `cab_2252.mp4` (`manifest.csv · cột ghi_chu` · `danh_tinh_gps`): chứa `"GPS 21.0285,105.8542 bãi thử"` → xóa tọa độ.
+       - `cab_2078.mp4` (`manifest.csv · cột ghi_chu` · `danh_tinh_gps_nang_cao`): chứa `"bãi thử 21.0131, 105.7768"` không kèm chữ GPS → xóa tọa độ.
+       - `cab_2276.mp4` (`manifest.csv · cột ghi_chu` · `danh_tinh_bien_so`): chứa `"xe 30A-512.34, cửa trái"` → xóa biển số xe.
+       - *Đối chứng hợp lệ:* `cab_2019.mp4` (`ghi_chu="GPS tắt khi thu"`) không chứa tọa độ → script giữ nguyên (0 cờ nhầm).
+     - **Phiếu đồng ý (17 cờ, 17 lỗi thật):**
+       - `cab_2033.mp4` (`P035`, `ghi_chu="phiếu gửi sau"`) và `cab_2275.mp4` (`P039`, `ghi_chu="đã đồng ý miệng"`) (`thieu_phieu`): tạm giữ clip, không đưa vào train/test khi chưa có phiếu ký hợp lệ.
+       - `cab_2094.mp4` (`manifest.csv · P002` nhưng `consent_id=C001` thuộc `P001` trong `phieu_dong_y.csv` · `phieu_sai_nguoi`): đối chiếu lại chủ thể clip và sửa/tạm giữ.
+       - `C021` (`P021`, `trang_thai=da_rut`, `ngay_rut=2026-12-01` — 5 clip: `cab_2042`, `cab_2051`, `cab_2184`, `cab_2220`, `cab_2279` · `phieu_khong_hop_le`): xóa clip + nhãn liên quan, ghi log hủy dữ liệu và báo team model.
+       - `C026` (`P026`, thiếu ô tick `rut_lai=0` — 5 clip: `cab_2214`, `cab_2230`, `cab_2251`, `cab_2260`, `cab_2290` · `phieu_khong_hop_le`): tạm giữ clip và yêu cầu ký bổ sung đủ 6 ô.
+       - `C045` (`P045`, `nguoi_tick=nhan_vien` — 4 clip: `cab_2082`, `cab_2115`, `cab_2242`, `cab_2255` · `phieu_khong_hop_le`): phiếu tick sẵn không tự nguyện, tạm giữ clip và xin phiếu mới do chính người tham gia tick.
+       - *Đối chứng hợp lệ:* 54 ảnh `source=synth` có `consent_id` trống → script giữ nguyên (0 cờ nhầm).
+     - **Chia tập & Ma trận phủ (7 cờ, 7 lỗi thật):**
+       - `syn_0001.png`, `syn_0002.png`, `syn_0003.png` (`chia_tap.csv · split=test` · `synth_trong_test`): chuyển toàn bộ ảnh synthetic sang `train`; tập `test` chỉ chứa dữ liệu thật.
+       - `P002` (`chia_tap.csv` · `ro_ri_nguoi`): `cab_2074.mp4` ở `train` trong khi 5 clip còn lại (`cab_2094`, `cab_2177`, `cab_2239`, `cab_2259`, `cab_2280`) ở `test` → gộp toàn bộ clip của `P002` về cùng một tập.
+       - `ma_tran` (`muc_tieu_moi_o=10` · `o_thieu`): 3 ô thiếu clip thật đều thuộc hàng `khau_trang` gồm `khau_trang|dem_ir` (7/10, thiếu 3), `khau_trang|nang_gat` (0/10, thiếu 10), `khau_trang|ham` (8/10, thiếu 2) → bổ sung kế hoạch thu thêm 15 clip thật.
+5. **Bước tiếp theo vai trò Lead (sau khi 4 nhánh còn lại hoàn thành):**
+   - Merge đủ 5 nhánh vào `main`, chạy lại `cham_report.py` trên `luyen/CAB-L01` và xuất bản cuối `ket-qua/report_CAB-B01.csv`.
+   - Cập nhật mã issue chính thức (`I-xxx`) từ `ket-qua/issue_list.csv`, kiểm chéo Ô 4 (`report/team/group_report.md`) cùng Phùng Danh Khoa và soát hồ sơ nộp trước hạn.
 
 ## Điều rút ra
 
-<!-- Mô tả một cờ cần kiểm tay hoặc một lỗi có thể bỏ lọt (ví dụ: bẫy synthetic không cần phiếu, bẫy 'GPS tắt', rò rỉ person_id giữa train/test) và cách bạn đã xác nhận / xử lý -->
-*(Điền sau khi hoàn tất kiểm định CAB-B01)*
+1. **Kiểm tra giá trị thực tế trong schema trước khi viết quy tắc:** Trong `manifest.csv` của cả `CAB-L01` và `CAB-B01`, cột `source` ghi `"synth"` chứ không phải `"synthetic"`. Nếu chỉ bám theo từ khóa mô tả mà không soi dữ liệu mẫu, quy tắc `synth_trong_test` sẽ bỏ lọt 100% ảnh synthetic bị trộn vào tập test. Tương tự, cần kiểm tra đồng thời bẫy `"GPS tắt khi thu"` (`cab_2019.mp4`) bằng cách yêu cầu tọa độ số thực hợp lệ thay vì khớp chuỗi `"GPS"` trần.
+2. **Nhận diện giới hạn của kiểm tra tự động phần Hồ sơ:**
+   - Regex danh tính nâng cao bắt tốt họ tên VN dạng phân tách dấu (`.`, `_`, `-`), tọa độ thập phân và biển số chuẩn VN (`30A-512.34`, `51G-12345`), nhưng **vẫn có thể bỏ lọt** tên người nước ngoài, tên viết liền không dấu phân cách (vd `tranthibinh.mp4`), hoặc PII nằm ngay trong nội dung hình ảnh/âm thanh (thẻ nhân viên trên áo, màn hình điện thoại, lời nói) mà không xuất hiện trong bảng CSV.
+   - Với `phieu_khong_hop_le`, cùng một phiếu sai (như `C021` đã rút đồng ý) ảnh hưởng tới nhiều clip (5 clip), nên cần kiểm tay theo cả cấp `person_id`/`consent_id` để bảo đảm xóa sạch toàn bộ video, frame và nhãn liên quan trước khi phát hành lô.
