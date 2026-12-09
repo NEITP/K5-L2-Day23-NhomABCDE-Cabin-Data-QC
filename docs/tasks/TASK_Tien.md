@@ -46,10 +46,10 @@ python src/cham_report.py r_luyen.csv luyen/dap_an_CAB-L01.csv
 Kiểm tra trên `CAB-L01` rằng toàn bộ các lỗi `CAB-L01-030` đến `CAB-L01-042` đều khớp (và **0 cờ nhầm** ở `CAB-L01-032` `gps_bay`, `CAB-L01-039` `synth_khong_phieu`).
 
 ## 4. Checklist Lead trước khi nộp bài
-- [ ] Merge đủ 5 nhánh (`feat/hoso-tien`, `feat/dms-ev-ear-phong`, `feat/dms-bai3-quy`, `feat/oms-vinh`, `feat/qa-khoa`) vào `main`
-- [ ] Bỏ `hoso_thieu_phieu_co_ban` trong `main()` của `src/kiem_cabin.py`
-- [ ] Chấm trên `luyen/CAB-L01`: Recall bắt buộc ≥ 85%, Precision bắt buộc ≥ 75%
-- [ ] Chạy lại bản cuối: `python src/kiem_cabin.py lo/CAB-B01 --out ket-qua/report_CAB-B01.csv`
-- [ ] Kiểm tra `git status --short`: không sửa `lo/` hay `luyen/`, không push `local/` hay `tu_cham_*.csv`
-- [ ] Đủ 5 báo cáo cá nhân trong `report/team/<MSSV>_<HoTen>.md`
+- [x] Merge đủ 5 nhánh (`feat/hoso-tien`, `feat/dms-ev-ear-phong`, `feat/dms-bai3-quy`, `feat/oms-vinh`, `feat/qa-khoa`) vào `main`
+- [x] Bỏ `hoso_thieu_phieu_co_ban` trong `main()` của `src/kiem_cabin.py`
+- [x] Chấm trên `luyen/CAB-L01`: Recall bắt buộc ≥ 85%, Precision bắt buộc ≥ 75% (đạt 100,0% / 92,9%, 40/40đ)
+- [x] Chạy lại bản cuối: `python src/kiem_cabin.py lo/CAB-B01 --out ket-qua/report_CAB-B01.csv` (73 cờ)
+- [x] Kiểm tra `git status --short`: không sửa `lo/` hay `luyen/`, không push `local/` hay `tu_cham_*.csv`
+- [x] Đủ 5 báo cáo cá nhân trong `report/team/<MSSV>_<HoTen>.md`
 - [ ] Điền & nộp riêng `local/tu_cham_2A202603028.csv` + URL fork public trên LMS

@@ -14,7 +14,7 @@
 
 | Việc | Người phụ trách | Bằng chứng |
 | --- | --- | --- |
-| Setup và tích hợp script | Đinh Quốc Tiến | Fork public, `src/kiem_cabin.py`, các mô-đun `src/qc_*.py`, kết quả `cham_report.py` & `tests/test_qc.py` |
-| Đối chiếu cờ DMS, OMS và hồ sơ | Phùng Danh Khoa (chủ trì) cùng cả nhóm | `ket-qua/issue_list.csv`, `ket-qua/issue/`, `ket-qua/prompt_ai.md` |
-| Tổng hợp Ô 4 và quyết định lô | Phùng Danh Khoa & Đinh Quốc Tiến | `report/team/group_report.md` |
-| Soát fork và hồ sơ nộp | Đinh Quốc Tiến & Phùng Danh Khoa | `ket-qua/report_CAB-B01.csv` khớp bản tái tạo, đủ 5 báo cáo cá nhân & 5 tệp Ô 5 nộp riêng trên LMS |
+| Setup và tích hợp script | Đinh Quốc Tiến | Fork public, merge đủ 5 nhánh vào `main`, `src/kiem_cabin.py` + 4 mô-đun `src/qc_*.py`, `CAB-L01`: recall 100,0%, precision 92,9% (40/40đ) + 5/5 điểm cộng, `23/23` unit tests PASS |
+| Đối chiếu cờ DMS, OMS và hồ sơ | Phùng Danh Khoa (chủ trì) cùng cả nhóm | `ket-qua/issue_list.csv` (48 dòng `I-001`–`I-048`, đủ 11/11 OMS mức `cao`), `ket-qua/issue/` (33 ảnh chuẩn), `ket-qua/prompt_ai.md` + `ket-qua/test_prompt_ai_bai3.py` (5/5 sai, 0/5 đúng) |
+| Tổng hợp Ô 4 và quyết định lô | Phùng Danh Khoa & Đinh Quốc Tiến | `report/team/group_report.md` (khớp 73/73 cờ, 49 `cao`, precision mẫu 89,6%, quyết định **Rework** dẫn mã `I-001`–`I-048`) |
+| Soát fork và hồ sơ nộp | Đinh Quốc Tiến & Phùng Danh Khoa | `ket-qua/report_CAB-B01.csv` (73 cờ, khớp bản tái tạo), nguyên vẹn `lo/` & `luyen/`, đủ 5 báo cáo cá nhân trong `report/team/`, 5 tệp Ô 5 nộp riêng trên LMS |
