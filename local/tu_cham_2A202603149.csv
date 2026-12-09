@@ -1,0 +1,7 @@
+nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,,(Quý tự điền — lab Day 23 không tạo bằng chứng cho mục này),
+Synthetic & domain gap,Day 17–18,,"(Quý tự điền — lab Day 23 chỉ chạm tới quy tắc synthetic không cần phiếu, do bạn khác phụ trách)",
+Pipeline & active learning,Day 19,,(Quý tự điền — lab Day 23 không tạo bằng chứng cho mục này),
+Road elements & SVM,Day 20,,(Quý tự điền — lab Day 23 không tạo bằng chứng cho mục này),
+Gán nhãn DMS & OMS,Day 21–22,2,"Đọc đúng quy ước Facial Landmark 50 (trái/phải theo ảnh, Occluded/Outside, khẩu trang outside=1 vẫn có dòng) và xác nhận 6/6 cờ Bài 3 trên CAB-B01 bằng xem.py (I-029…I-034); nhưng mới kiểm, chưa tự sửa lại điểm trong CVAT.",Tự đặt lại điểm cho 2 ca I-030 (trùng point 20) và I-023 (điểm mắt dẹp do lóa kính) theo guideline Bài 3 và so EAR trước/sau.
+"Cabin: thu, đồng ý, script QC",Day 23,3,"TODO-5 + Vị trí Bài 3 (src/qc_dms_bai3.py) bắt 3/3 lỗi Bài 3 bắt buộc + 2/2 điểm cộng trên CAB-L01, 0 cờ nhầm bẫy khẩu trang 012; prompt_ai 5 sai→5 cờ, 5 đúng→0 cờ; 6/6 cờ CAB-B01 là lỗi thật (I-029…I-034); kiểm chéo TODO-3/4/MAR của Phong tại 2cb65ed: Đạt.","Kiểm mẫu 3 frame head=up của cab_1006 để chốt giới hạn thu_tu_doc, và thêm ngưỡng + gợi ý 'nhãn sai hay điểm sai' vào chi_tiet ear_vs_nhan cùng Phong."
