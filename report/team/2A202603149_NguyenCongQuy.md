@@ -26,11 +26,16 @@
   - `Q3-05` cab_1007 90 `diem_ngoai_hop` (point 11 ra nền, ngoài hộp mặt)
   - `Q3-06` cab_1001 180 `nhay_diem` (môi ngoài lệch 45 px trong 1 frame)
   - Ca hợp lệ đối chứng: `Q3-07` cab_1006 122-188 mặt ngửa DMS-06 (không cờ `thu_tu_doc`), `Q3-08` cab_1007 khẩu trang (không cờ `thieu_skeleton`).
-  - *(Mã `Q3-xx` là mã tạm; Khoa đánh lại thành `I-xxx` khi gom vào `ket-qua/issue_list.csv`.)*
-- Kiểm tay 2 clip **không bị cờ Bài 3** (cab_1003 đeo kính, cab_1008 trong hầm; 6 frame): 0 lỗi cấu trúc Bài 3, nhưng tìm thêm 2 lỗi lọt: `Q3-09` cab_1003 154-171 điểm mắt trái dẹp do lóa kính (chỉ `ear_vs_nhan` bắt được), `Q3-10` cab_1008 122-177 ngáp không gán (chỉ `mar_vs_nhan` bắt được) → gửi Khoa cho mục ước lượng lỗi lọt Ô 4.
+  - *(Mã chính thức trong `ket-qua/issue_list.csv`: Q3-01→I-029, Q3-02→I-030, Q3-03→I-031, Q3-04→I-032, Q3-05→I-033, Q3-06→I-034.)*
+- Kiểm tay 2 clip **không bị cờ Bài 3** (cab_1003 đeo kính, cab_1008 trong hầm; 6 frame): 0 lỗi cấu trúc Bài 3, nhưng tìm thêm 2 lỗi lọt: `Q3-09`/**I-023** cab_1003 154-171 điểm mắt trái dẹp do lóa kính (chỉ `ear_vs_nhan` bắt được), `Q3-10`/**I-028** cab_1008 122-177 ngáp không gán (chỉ `mar_vs_nhan` bắt được) → gửi Khoa cho mục ước lượng lỗi lọt Ô 4.
 
-**4. Kiểm chéo nhánh `feat/dms-ev-ear-phong` của Trần Phạm Hoàng Phong** (mục 4 trong `ket-qua/bai3_kiem_tay_Quy.md`)
-- Kiểm bằng `git show origin/feat/dms-ev-ear-phong:...` (không checkout/sửa nhánh). Tại commit `c8a4d77`, TODO-3/TODO-4 mới là khung `pass` → chưa chấp nhận được; đã viết checklist review và bảng kỳ vọng cụ thể: phải bắt CAB-L01-001, 003, 009; **0 cờ `ear_vs_nhan` trên cab_9002 (bẫy kính 005)** — trung vị EAR mở chỉ 0,216, ngưỡng cố định 0,2 sẽ cờ nhầm 75–81 frame, ngưỡng 45% trung vị ≈ 0,097 thì 0 frame; cảnh báo cờ nhầm `su_kien_vs_frame` trên sự kiện quá ngắn (cab_9004 48-53, cab_1005 141-146); kỳ vọng trên CAB-B01 (cab_1003 đeo kính: ngưỡng chung 0,2 sẽ cờ nhầm 67–86 frame).
+**4. Kiểm chéo `TODO-3`, `TODO-4`, MAR/kịch bản của Trần Phạm Hoàng Phong** (`src/qc_dms_ev_ear.py`; chi tiết mục 4 trong `ket-qua/bai3_kiem_tay_Quy.md`)
+- Lần 1 (commit `c8a4d77`): code còn khung `pass` → chưa chấp nhận; đã lập checklist + bảng kỳ vọng (0 cờ nhầm `ear_vs_nhan` trên cab_9002, bỏ qua sự kiện ngắn, bắt đủ cab_1003/1004/1008).
+- Lần 2 (commit `2cb65ed`, đã merge vào `main`): pull `main` mới nhất, đọc code và chạy lại theo checklist:
+  - CAB-L01: bắt đúng **001** (`su_kien_vs_frame` 156-213 + `frame_thieu_su_kien` 56-113), **003** (`frame_thieu_su_kien` 80-123), **009** (`ear_vs_nhan` 142-159); **0 cờ `ear_vs_nhan` trên cab_9002** (bẫy kính 005, ngưỡng 45% trung vị theo clip, không dùng 0,2); sự kiện ngắn 48-53 chỉ còn `su_kien_qua_ngan`. `cham_report`: bắt buộc 26/26, điểm script 40/40. `pytest` 23 passed.
+  - CAB-B01: cab_1003 `frame_thieu_su_kien` 230-277 + `ear_vs_nhan` 154-171 chỉ mattrai (I-022, I-023); cab_1004 `su_kien_vs_frame` 70-109 + `ear_vs_nhan` 92-109 + `gia_tri_khong_hop_le` 300-304 (I-024, I-025); cab_1008 `mar_vs_nhan` 124-175 (I-028); cab_1005 141-146 không bị cờ nhầm `su_kien_vs_frame` (I-026).
+- **Kết luận: Đạt.** Góp ý nhỏ không chặn: `chi_tiet` của `ear_vs_nhan` nên ghi thêm ngưỡng và nhắc kiểm "nhãn sai hay điểm sai" (ca lóa kính cab_1003 → I-023 sửa điểm, giữ `eye=open`).
+- Mã issue chính thức của phần Bài 3 do tôi xác nhận (Khoa gom vào `ket-qua/issue_list.csv`): Q3-01…Q3-06 → **I-029…I-034**, Q3-09 → **I-023**, Q3-10 → **I-028**.
 
 ## Điều rút ra
 

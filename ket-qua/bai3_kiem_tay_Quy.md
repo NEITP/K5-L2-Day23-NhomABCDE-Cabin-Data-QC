@@ -21,7 +21,7 @@ Tỉ lệ xác nhận: **6/6 cờ Bài 3 là lỗi thật, 0 cờ nhầm**. Kế
 
 ## 2. Dòng issue đề xuất (dán vào `ket-qua/issue_list.csv` — Phùng Danh Khoa đánh lại mã `I-xxx`)
 
-Cột theo `mau/issue_list.csv`. Mã `Q3-xx` là mã tạm của Quý.
+Cột theo `mau/issue_list.csv`. Mã `Q3-xx` là mã tạm của Quý; Khoa đã gom vào `ket-qua/issue_list.csv`: Q3-01…Q3-06 → I-029…I-034, Q3-09 → I-023, Q3-10 → I-028 (xem 4.4).
 
 ```csv
 ma_issue,phan,doi_tuong,vi_tri,anh_cat_hoac_toa_do,bai_phien_ban_dieu_khoan,quyet_dinh,viec_can_lam,nguoi_xu_ly,quy_tac_script,ghi_chu
@@ -66,50 +66,62 @@ Q3-09,dms,cab_1003,154-171,ket-qua/issue/bai3_cab_1003_f160_diem_mat_sai_loa.png
 Q3-10,dms,cab_1008,122-177,ket-qua/issue/bai3_cab_1008_f150_ngap_bo_sot.png,"DMS · Day21: ngáp ≥ 1 s (≥ 30 frame) → mouth=yawn + sự kiện yawn",loi_that,"sửa mouth=yawn cho 122–177 và thêm sự kiện yawn 122–177; báo team kịch bản (DMS-08 không kỳ vọng ngáp)",Nhóm gán nhãn DMS (Phong theo dõi),mar_vs_nhan (điểm cộng),"kiểm tay clip không bị cờ Bài 3; MAR môi trong > 3× nền lúc mouth=closed"
 ```
 
-## 4. Kiểm chéo nhánh `origin/feat/dms-ev-ear-phong` (TODO-3, TODO-4 của Trần Phạm Hoàng Phong)
+## 4. Kiểm chéo nhánh `feat/dms-ev-ear-phong` (TODO-3, TODO-4, MAR/kịch bản của Trần Phạm Hoàng Phong)
 
-Cách kiểm: `git fetch` rồi `git show origin/feat/dms-ev-ear-phong:src/qc_dms_ev_ear.py` (không checkout, không sửa nhánh của Phong).
+**Lần 1 — commit `c8a4d77`:** nhánh mới có khung (`pass`) → *chưa thể chấp nhận*; đã lập checklist + bảng kỳ vọng bên dưới.
 
-**Trạng thái tại commit `c8a4d77`:** nhánh mới có khung — `todo3_dms_su_kien_vs_frame`, `todo4_dms_ear`, `tuychon_dms_mar_kich_ban` đều chỉ có `pass`; `src/kiem_cabin.py` đã nối sẵn lời gọi sang `qc_dms_ev_ear`. ⇒ Chưa có code để chạy thử; dưới đây là **checklist review + kỳ vọng kiểm thử cụ thể** để Phong tự đối chiếu và để Quý kiểm lại khi Phong đẩy code.
+**Lần 2 — commit `2cb65ed`** (`feat(dms): implement TODO-3, TODO-4, MAR/scenario QC and B01 evidence`, đã merge vào `main`; `src/qc_dms_ev_ear.py` trên `main` = `2cb65ed`, không đổi thêm). Cách kiểm: `git pull` main mới nhất, đọc code, chạy lại:
 
-### 4.1 Checklist review code
+```sh
+python src/kiem_cabin.py luyen/CAB-L01 --out r_luyen.csv
+python src/cham_report.py r_luyen.csv luyen/dap_an_CAB-L01.csv
+python src/kiem_cabin.py lo/CAB-B01 --out r_lo.csv
+python -m pytest -q tests        # 23 passed
+python -m pyflakes src/qc_dms_ev_ear.py   # sạch
+```
 
-- [ ] `vi_tri` dạng `"s-e"`, gộp bằng `gop_frame()`; `phan="dms"`, `doi_tuong=clip`; `muc`/`bai` đúng TASK_Phong (`ear_vs_nhan` = `tb`, `"DMS × Bài 3"`).
-- [ ] TODO-3 chỉ xét sự kiện hợp lệ `end >= start` (sự kiện đảo đã có `end_nho_hon_start` ở checker cơ bản → không cờ trùng).
-- [ ] `frame_thieu_su_kien`: dùng `runs()`, ngưỡng `SO_FRAME_TOI_THIEU`; "được phủ" = có sự kiện **cùng loại** phủ ≥ 50% đoạn (sắp lại `start/end` trước khi tính giao).
-- [ ] `gia_tri_khong_hop_le`: tính cả giá trị rỗng `""` (CAB-B01 có `gaze=""`).
-- [ ] `chong_lan`: chỉ cùng loại, `max(s1,s2) <= min(e1,e2)`.
-- [ ] TODO-4: EAR lấy từ `diem_dung_duoc` (chỉ điểm có toạ độ, `outside=="0"`); bỏ `None`; **trung vị theo từng clip, từng mắt**, chỉ trên frame `eye=="open"`; đoạn ≥ 5 frame liên tiếp `eye=="open"` và `ear < 0.45*med`; khử trùng khi hai mắt cùng thấp trong cùng đoạn.
-- [ ] **Không** còn ngưỡng cố định `0.2` ở bất kỳ đâu.
-- [ ] Không làm hỏng dữ liệu dùng chung: `diem_dung_duoc` dùng `L["diem"][...]` trên `defaultdict` → gọi cho frame không có điểm sẽ tạo khoá rỗng; TODO-5 của Quý đã chịu được (coi là thiếu skeleton thật), nhưng nên chỉ gọi cho frame có trong `frames.csv`.
-- [ ] Mỗi cờ EAR là câu hỏi: nhãn sai (mắt nhắm thật) **hay** điểm Bài 3 sai (lóa kính) → ghi rõ trong `chi_tiet` mắt nào, trung vị, ngưỡng.
+### 4.1 Checklist review code (tại `2cb65ed`)
 
-### 4.2 Kỳ vọng trên lô luyện CAB-L01 (đã tính bằng bản tham chiếu độc lập của Quý)
+- [x] `vi_tri` dạng `"s-e"`, gộp bằng `gop_frame()`/`runs()`; `phan="dms"`, `doi_tuong=clip`; `ear_vs_nhan`, `mar_vs_nhan` = `tb`, `"DMS × Bài 3"`; `lech_kich_ban` để `vi_tri=""`.
+- [x] TODO-3 chỉ xét sự kiện `end >= start` (sự kiện đảo đã có `end_nho_hon_start`) → cab_9003 100-239, cab_1002 120-269 **không** bị cờ trùng.
+- [x] **Bỏ qua sự kiện quá ngắn** (`< SO_FRAME_TOI_THIEU`) khi đối chiếu `su_kien_vs_frame` → cab_9004 48-53 và cab_1005 141-146 chỉ còn `su_kien_qua_ngan`, **không** cờ nhầm `su_kien_vs_frame`.
+- [x] `frame_thieu_su_kien`: dùng `runs()` + `SO_FRAME_TOI_THIEU`; "được phủ" = sự kiện cùng loại phủ ≥ 50% đoạn, có `sorted(start, end)` trước khi tính giao.
+- [x] `gia_tri_khong_hop_le` tính cả giá trị rỗng (bắt được `gaze=""` cab_1004 300-304).
+- [x] `chong_lan`: chỉ cùng loại, `max(s1,s2) <= min(e1,e2)`.
+- [x] TODO-4: EAR từ `diem_dung_duoc`, bỏ `None`, **trung vị theo từng clip, từng mắt** trên frame `eye=="open"`; đoạn ≥ 5 frame `ear < 0.45*med`; gộp hai mắt vào một cờ (chi_tiet ghi mắt nào + trung vị).
+- [x] **Không có ngưỡng cố định `0.2`** (grep không thấy).
+- [x] Chỉ gọi `diem_dung_duoc` cho frame có trong `frames.csv` → không tạo khoá rỗng trong `L["diem"]`, không ảnh hưởng `thieu_skeleton` của TODO-5.
+- [x] MAR: ngưỡng hiệu chỉnh theo baseline `mouth=closed` của từng clip (`max(0.50, base+0.40)`), loại `mouth=occluded` (khẩu trang) → không cờ nhầm nói chuyện/khẩu trang.
 
-| Mã đáp án | Phải ra | Ghi chú |
-|---|---|---|
-| CAB-L01-001 `ngap_lech` cab_9001 56-213 | `su_kien_vs_frame` cab_9001 156-213 **và/hoặc** `frame_thieu_su_kien` cab_9001 56-113 | yawn 156–213 có 0/58 frame `mouth=yawn`; ngáp thật 56–113 (58 frame) không có sự kiện |
-| CAB-L01-003 `nham_khong_su_kien` cab_9002 80-123 | `frame_thieu_su_kien` cab_9002 80-123 | 44 frame `eye=closed` ≥ 16, không có eyes_closed phủ |
-| CAB-L01-009 `nhan_mat_sai` cab_9004 142-159 | `ear_vs_nhan` cab_9004 142-159 (+ có thể `su_kien_vs_frame` 120-159) | trung vị mở ≈ 0,300/0,306 → ngưỡng ≈ 0,135; 18 frame `eye=open` EAR ≈ 0,02–0,05 |
-| **CAB-L01-005 `ear_thap_do_kinh` (bẫy) cab_9002** | **0 cờ `ear_vs_nhan` trên cab_9002** | đeo kính: trung vị EAR mở chỉ **0,216**; ngưỡng 0,45×0,216 ≈ 0,097 → không frame nào; nếu dùng ngưỡng cố định 0,2 sẽ cờ nhầm **81** frame (matphai) / **75** frame (mattrai) |
-| CAB-L01-010 `su_kien_qua_ngan` cab_9004 48-53 | (checker cơ bản) | ⚠️ `su_kien_vs_frame` sẽ cũng bắn ở 48-53 vì có 1 frame `open` → **cờ nhầm** (không có đáp án `su_kien_vs_frame` ở đó). Gợi ý: bỏ qua sự kiện ngắn hơn `SO_FRAME_TOI_THIEU` (đã có cờ `su_kien_qua_ngan`) |
-| CAB-L01-006 `end_nho_hon_start` cab_9003 | (checker cơ bản) | TODO-3 phải bỏ qua sự kiện đảo |
+Góp ý nhỏ (không chặn): (1) `chi_tiet` của `ear_vs_nhan` nên ghi thêm ngưỡng và nhắc "kiểm ảnh: nhãn sai hay điểm sai" (ca lóa kính cab_1003); (2) sự kiện bị `chong_lan` "lỗi" được bỏ qua ở `su_kien_vs_frame` (cab_1007 156-194) — hợp lý theo "1 lỗi = 1 mã", Khoa đã ghi một dòng `chong_lan` (I-027).
 
-Mục tiêu sau TODO-3/4 trên CAB-L01: thêm 3 lỗi bắt buộc (001, 003, 009) mà không thêm cờ nhầm; Bài 3 hiện đã 3/3 bắt buộc + 2/2 điểm cộng, 0 cờ không khớp.
+### 4.2 Kết quả trên lô luyện CAB-L01 (so với kỳ vọng đã lập)
 
-### 4.3 Kỳ vọng trên lô chấm CAB-B01 (để Phong mở ảnh xác nhận)
+| Mã đáp án | Kỳ vọng | Kết quả tại `2cb65ed` | |
+|---|---|---|---|
+| CAB-L01-001 `ngap_lech` cab_9001 56-213 | `su_kien_vs_frame` 156-213 và/hoặc `frame_thieu_su_kien` 56-113 | cả hai: `su_kien_vs_frame` 156-213 (0/58 frame yawn) + `frame_thieu_su_kien` 56-113 | ✅ |
+| CAB-L01-003 `nham_khong_su_kien` cab_9002 80-123 | `frame_thieu_su_kien` 80-123 | `frame_thieu_su_kien` 80-123 (44 frame) | ✅ |
+| CAB-L01-009 `nhan_mat_sai` cab_9004 142-159 | `ear_vs_nhan` 142-159 | `ear_vs_nhan` 142-159 (med mở 0,300/0,306) + `su_kien_vs_frame` 120-159 | ✅ |
+| **CAB-L01-005 bẫy kính cab_9002** | **0 cờ `ear_vs_nhan`** | **0 cờ `ear_vs_nhan`** trên cab_9002 | ✅ |
+| CAB-L01-010 sự kiện ngắn cab_9004 48-53 | chỉ `su_kien_qua_ngan` | chỉ `su_kien_qua_ngan`, không `su_kien_vs_frame` | ✅ |
+| CAB-L01-006 sự kiện đảo cab_9003 | chỉ `end_nho_hon_start` | chỉ `end_nho_hon_start` | ✅ |
 
-| clip | Kỳ vọng | Lưu ý |
-|---|---|---|
-| cab_1001 | `su_kien_vs_frame` 286-348 (yawn chỉ 3/63 frame `yawn`) + `frame_thieu_su_kien` 226-288 | giống `ngap_lech` của lô luyện |
-| cab_1003 (đeo kính) | `frame_thieu_su_kien` 230-277 (eyes_closed 48 frame, DMS-03 kỳ vọng 2 lần nhắm, chỉ có 1 sự kiện); `ear_vs_nhan` **154-171 chỉ mattrai** | trung vị mở 0,210 → ngưỡng cố định 0,2 sẽ cờ nhầm 67–86 frame. Đoạn 154–171: **mắt vẫn mở trong ảnh**, điểm 14–21 dẹp do lóa kính → cờ đúng nhưng **sửa điểm, không sửa nhãn** (xem Q3-09) |
-| cab_1004 | `su_kien_vs_frame` 70-109 + `ear_vs_nhan` 92-109 (cả 2 mắt; 18 frame `open` EAR ≈ 0,02) ; `gia_tri_khong_hop_le` 300-304 (`gaze=""`) | 92–109 giống `nhan_mat_sai` lô luyện → mở ảnh xem mắt nhắm thật |
-| cab_1005 | sự kiện eyes_closed 141-146 (6 frame) → `su_kien_qua_ngan` (cơ bản) | ⚠️ tránh cờ trùng/nhầm `su_kien_vs_frame` 141-146 |
-| cab_1007 | `chong_lan` 150-185 × 156-194 (2 sự kiện eyes_closed chồng) ; `su_kien_vs_frame` 156-194 (186–194 là open/half) | |
-| cab_1008 | (điểm cộng) `mar_vs_nhan` 122-177 — ngáp không gán | `lech_kich_ban` không bắt vì DMS-08 không kỳ vọng ngáp |
-| cab_1002 | phone 269>120 → `end_nho_hon_start` (cơ bản) | TODO-3 phải bỏ qua |
+`cham_report`: **Bắt buộc recall 26/26, điểm script bắt buộc 40/40**; DMS không có lỗi bỏ lọt, không có ca hợp lệ DMS bị cờ nhầm. Hai cờ `lech_kich_ban` không khớp đáp án (cab_9002 thiếu 1 eyes_closed; cab_9004 thừa sự kiện chớp mắt 48-53) là **hệ quả đúng** của lỗi 003 và 010 (cờ cấp clip, điểm cộng), không phải cờ sai logic.
+
+### 4.3 Kết quả trên lô chấm CAB-B01 (bắt đủ cab_1003 / 1004 / 1008)
+
+| clip | Kỳ vọng | Kết quả tại `2cb65ed` | Mã issue | |
+|---|---|---|---|---|
+| cab_1001 | `su_kien_vs_frame` 286-348 + `frame_thieu_su_kien` 226-288 | đúng cả hai | I-020 | ✅ |
+| **cab_1003** (đeo kính) | `frame_thieu_su_kien` 230-277; `ear_vs_nhan` **154-171 chỉ mattrai**; không cờ nhầm do kính | `frame_thieu_su_kien` 230-277; `ear_vs_nhan` 154-171 chỉ mattrai (med 0,210) — không thêm cờ EAR nào khác | I-022, **I-023** (sửa điểm, giữ `eye=open` = Q3-09) | ✅ |
+| **cab_1004** | `su_kien_vs_frame` 70-109; `ear_vs_nhan` 92-109 (2 mắt); `gia_tri_khong_hop_le` 300-304 | đúng cả ba | I-024, I-025 | ✅ |
+| cab_1005 | chỉ `su_kien_qua_ngan` 141-146 | chỉ `su_kien_qua_ngan` (+ `lech_kich_ban` DMS-05, hệ quả đúng) | I-026 | ✅ |
+| cab_1007 | `chong_lan` 150-185 × 156-194 | `chong_lan` 150-194 | I-027 | ✅ |
+| **cab_1008** | `mar_vs_nhan` ~122-177 (ngáp không gán) | `mar_vs_nhan` **124-175** (52 frame, MAR med 0,955) — lệch biên 2 frame, trong dung sai 3 frame | **I-028** (= Q3-10) | ✅ |
+| cab_1002 | chỉ `end_nho_hon_start` | chỉ `end_nho_hon_start` | I-021 | ✅ |
 
 ### 4.4 Kết luận kiểm chéo
 
-- Chưa thể chấp nhận: nhánh Phong mới là khung (`pass`). Khi Phong đẩy code, Quý chạy lại `python src/kiem_cabin.py luyen/CAB-L01 --out r.csv && python src/cham_report.py r.csv luyen/dap_an_CAB-L01.csv` và đối chiếu bảng 4.2 (đặc biệt **0 cờ `ear_vs_nhan` trên cab_9002**), rồi bảng 4.3.
-- Rủi ro chính cần Phong chú ý: (1) ngưỡng EAR cố định 0,2 (bẫy kính); (2) cờ `su_kien_vs_frame` trên sự kiện quá ngắn (48-53, 141-146) gây cờ nhầm; (3) cờ EAR do lóa kính cần ghi "sửa điểm".
+- **Đạt** (kiểm lại tại commit `2cb65ed`). TODO-3, TODO-4 và MAR/kịch bản đúng theo `TASK_Phong.md`: **0 cờ nhầm `ear_vs_nhan` trên cab_9002** (bẫy kính), **bỏ qua sự kiện ngắn** (48-53, 141-146), **bắt đủ cab_1003 / cab_1004 / cab_1008** trên CAB-B01; CAB-L01 bắt buộc 26/26, 40/40 điểm script; pytest 23 passed.
+- Ba rủi ro đã nêu ở lần 1 đều đã xử lý: (1) không dùng ngưỡng EAR cố định 0,2; (2) không cờ `su_kien_vs_frame` trên sự kiện quá ngắn; (3) cờ EAR do lóa kính cab_1003 được ghi đúng hành động "sửa điểm, giữ nhãn" ở I-023.
+- Đối chiếu mã tạm của Quý với `ket-qua/issue_list.csv` trên `main`: Q3-01→**I-029**, Q3-02→**I-030**, Q3-03→**I-031**, Q3-04→**I-032**, Q3-05→**I-033**, Q3-06→**I-034**, Q3-09→**I-023**, Q3-10→**I-028** (Q3-07, Q3-08 là ca hợp lệ đối chứng, không đưa vào issue list).
