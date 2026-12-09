@@ -19,28 +19,39 @@
   - `lech_kich_ban` (`tb`, `DMS`, `vi_tri=""`): đối chiếu số sự kiện theo từng loại trong `events.csv` với `su_kien_ky_vong` của `kich_ban.csv` qua `manifest.csv`.
 
 ### 2. Kết quả kiểm thử trên `luyen/CAB-L01` và `tests/test_qc.py`
-- `python -m unittest discover -s tests`: 8/8 test đạt (`OK`).
+- `python -m unittest discover -s tests` (trên bản tích hợp `main`): **23/23** test đạt (`OK`).
 - Chạy `src/kiem_cabin.py luyen/CAB-L01 --out r_luyen.csv` và `src/cham_report.py r_luyen.csv luyen/dap_an_CAB-L01.csv`:
-  - Bắt đúng **100%** các lỗi DMS thuộc phạm vi phụ trách: `CAB-L01-001` (`ngap_lech` · `cab_9001`), `CAB-L01-003` (`nham_khong_su_kien` · `cab_9002`), `CAB-L01-006` (`end_nho_hon_start` · `cab_9003`), `CAB-L01-009` (`nhan_mat_sai` · `cab_9004`), `CAB-L01-010` (`su_kien_qua_ngan` · `cab_9004`).
-  - **0 cờ nhầm** trên ca hợp lệ `CAB-L01-005` (`cab_9002` đeo kính, EAR khi mở med=0,216) và 0 cờ nhầm DMS bắt buộc nào khác.
+  - Phần DMS phụ trách: bắt đúng **100%** (`CAB-L01-001` `ngap_lech`, `CAB-L01-003` `nham_khong_su_kien`, `CAB-L01-006` `end_nho_hon_start`, `CAB-L01-009` `nhan_mat_sai`, `CAB-L01-010` `su_kien_qua_ngan`), **0 cờ nhầm** trên ca đeo kính `CAB-L01-005` (`cab_9002`, EAR khi mở med = 0,216).
+  - Bản tích hợp toàn nhóm trên `main`: đạt **40/40 điểm script bắt buộc** (Precision **92,9%**, Recall **100,0%** — 26/26 lỗi bắt buộc; Điểm cộng Recall **100,0%** — 5/5).
 
-### 3. Xác nhận cờ DMS trên `lo/CAB-B01` và gửi QA Lead
-Đã chạy `python src/kiem_cabin.py lo/CAB-B01 --out report.csv` và mở ảnh xác nhận bằng `src/xem.py ear` và `src/xem.py dms` (lưu ảnh tại `ket-qua/issue/dms_*.png`, gửi **Phùng Danh Khoa** tổng hợp vào `ket-qua/issue_list.csv` với mã `I-xxx`):
+### 3. Xác nhận cờ DMS trên `lo/CAB-B01` và đối chiếu `ket-qua/issue_list.csv`
+Đã chạy kiểm tra trên `lo/CAB-B01`, mở ảnh xác nhận bằng `src/xem.py ear` và `src/xem.py dms` (lưu tại `ket-qua/issue/dms_*.png`), và gửi **Phùng Danh Khoa** chuẩn hoá thành các mã **`I-020`–`I-028`** trong `ket-qua/issue_list.csv`:
 
-| Clip | Vị trí (frame) | Quy tắc script | Bằng chứng ảnh | Quyết định & Việc cần làm |
-| --- | --- | --- | --- | --- |
-| `cab_1001` | `226-288`, `286-348` | `frame_thieu_su_kien`, `su_kien_vs_frame` | `ket-qua/issue/dms_cab_1001_ear.png`, `ket-qua/issue/dms_cab_1001_f255.png` | `loi_that` — sự kiện `yawn` (dòng 3) đặt lệch 60 frame so với đoạn ngáp thật (`226-288`); dời sự kiện về `226-288`. |
-| `cab_1002` | `120-269` | `end_nho_hon_start` | `ket-qua/issue/dms_cab_1002_ear.png` | `loi_that` — sự kiện `phone` (dòng 4) gõ đảo `start=269, end=120`; đổi lại thành `120-269`. |
-| `cab_1003` | `154-171` | `ear_vs_nhan` | `ket-qua/issue/dms_cab_1003_ear.png`, `ket-qua/issue/dms_cab_1003_f160.png` | `loi_that` (cờ đúng nhưng sửa khác chỗ) — hai mắt đều mở (`eye=open` đúng), chỉ `mattrai` (14–21) bị xẹp do lóa trắng trên kính; giữ `eye=open` và sửa điểm Bài 3 `mattrai`. |
-| `cab_1003` | `230-277` | `frame_thieu_su_kien` | `ket-qua/issue/dms_cab_1003_ear.png`, `ket-qua/issue/dms_cab_1003_f250.png` | `loi_that` — `eye=closed` liên tục 48 frame nhưng thiếu sự kiện `eyes_closed`; bổ sung sự kiện `230-277` (khớp kịch bản `DMS-03` cần 2 `eyes_closed`). |
-| `cab_1004` | `70-109` (`92-109`) | `su_kien_vs_frame`, `ear_vs_nhan` | `ket-qua/issue/dms_cab_1004_ear.png`, `ket-qua/issue/dms_cab_1004_f100.png` | `loi_that` — ảnh `f100` cho thấy cả hai mắt đều nhắm thật nhưng nhãn frame ghi `eye=open` từ `92-109`; sửa nhãn frame thành `eye=closed`. |
-| `cab_1004` | `300-304` | `gia_tri_khong_hop_le` | `dms/frames.csv` (`cab_1004`, frame `300-304`, cột `gaze`) | `loi_that` — thiếu giá trị cột `gaze` (chuỗi rỗng) trong 5 frame; kiểm tra video và điền lại nhãn `gaze`. |
-| `cab_1005` | `141-146` | `su_kien_qua_ngan`, `lech_kich_ban` | `ket-qua/issue/dms_cab_1005_ear.png` | `loi_that` — chớp mắt 6 frame bị gán nhầm sự kiện `eyes_closed` (dòng 8, dư so với kịch bản `DMS-05`); xoá sự kiện dòng 8. |
-| `cab_1007` | `150-194` | `chong_lan`, `lech_kich_ban` | `ket-qua/issue/dms_cab_1007_ear.png` | `loi_that` — hai sự kiện `eyes_closed` chồng nhau (dòng 9 `150-185` và dòng 10 `156-194`), dư 1 sự kiện so với `DMS-07`; giữ dòng 9 và xoá dòng 10. |
-| `cab_1008` | `124-175` | `mar_vs_nhan` | `ket-qua/issue/dms_cab_1008_ear.png`, `ket-qua/issue/dms_cab_1008_f150.png` | `loi_that` — MAR tăng cao (~0,96, miệng há lớn ở `f150`) liên tục 52 frame nhưng `mouth` gán `talk`/`closed`; sửa nhãn `mouth=yawn` và xem xét bổ sung sự kiện `yawn`. |
+| Mã issue | Clip | Vị trí (frame) | Quy tắc script | Bằng chứng ảnh / bảng | Quyết định & Việc cần làm |
+| --- | --- | --- | --- | --- | --- |
+| `I-020` | `cab_1001` | `286-348` *(cùng `226-288`)* | `su_kien_vs_frame` *(và `frame_thieu_su_kien`)* | `ket-qua/issue/dms_cab_1001_ear.png`, `ket-qua/issue/dms_cab_1001_f255.png` | `loi_that` — sự kiện `yawn` (dòng 3) đặt lệch +60 frame so với đoạn ngáp thật (`226-288`); dời sự kiện về `226-288`. |
+| `I-021` | `cab_1002` | `120-269` | `end_nho_hon_start` | `dms/events.csv · row=4` (`ket-qua/issue/dms_cab_1002_ear.png`) | `loi_that` — sự kiện `phone` (dòng 4) gõ đảo `start=269, end=120`; đổi lại thành `start=120, end=269`. |
+| `I-022` | `cab_1003` | `230-277` | `frame_thieu_su_kien` | `ket-qua/issue/dms_cab_1003_ear.png`, `ket-qua/issue/dms_cab_1003_f250.png` | `loi_that` — `eye=closed` liên tục 48 frame nhưng thiếu sự kiện `eyes_closed`; bổ sung sự kiện `230-277` (khớp kịch bản `DMS-03` cần 2 `eyes_closed`). |
+| `I-023` | `cab_1003` | `154-171` | `ear_vs_nhan` | `ket-qua/issue/dms_cab_1003_ear.png`, `ket-qua/issue/dms_cab_1003_f160.png` | `loi_that` *(cờ đúng nhưng sửa khác chỗ)* — hai mắt đều mở (`eye=open` đúng), chỉ `mattrai` (14–21) bị xẹp do lóa trắng trên kính trái; giữ `eye=open` và sửa điểm Bài 3 `mattrai`. |
+| `I-024` | `cab_1004` | `92-109` *(trong `70-109`)* | `ear_vs_nhan` *(và `su_kien_vs_frame`)* | `ket-qua/issue/dms_cab_1004_ear.png`, `ket-qua/issue/dms_cab_1004_f100.png` | `loi_that` — ảnh `f100` cho thấy cả hai mắt đều nhắm thật nhưng nhãn frame ghi `eye=open` từ `92-109`; sửa nhãn frame thành `eye=closed`. |
+| `I-025` | `cab_1004` | `300-304` | `gia_tri_khong_hop_le` | `dms/frames.csv` (`cab_1004`, frame `300-304`, cột `gaze`; `dms_cab1004_f302_gaze_rong.png`) | `loi_that` — cột `gaze` bị bỏ trống 5 frame liên tiếp (`300-304`); điền `gaze=road`. |
+| `I-026` | `cab_1005` | `141-146` | `su_kien_qua_ngan` *(và `lech_kich_ban`)* | `ket-qua/issue/dms_cab_1005_ear.png` | `loi_that` — chớp mắt 6 frame bị gán nhầm sự kiện `eyes_closed` (dòng 8, dư so với kịch bản `DMS-05`); xoá sự kiện dòng 8. |
+| `I-027` | `cab_1007` | `150-194` | `chong_lan` *(và `lech_kich_ban`)* | `ket-qua/issue/dms_cab_1007_ear.png` | `loi_that` — hai sự kiện `eyes_closed` chồng nhau (dòng 9 `150-185` và dòng 10 `156-194`), dư 1 sự kiện so với `DMS-07`; giữ dòng 9 và xoá dòng 10. |
+| `I-028` | `cab_1008` | `124-175` | `mar_vs_nhan` | `ket-qua/issue/dms_cab_1008_ear.png`, `ket-qua/issue/dms_cab_1008_f150.png` | `loi_that` — MAR tăng cao (~0,96, miệng há lớn ở `f150`) liên tục 52 frame nhưng `mouth` gán `talk`/`closed`; sửa `mouth=yawn` và bổ sung sự kiện `yawn`. |
 
-### 4. Kiểm chéo nhánh `feat/dms-bai3-quy` (Nguyễn Công Quý)
-- Đã kiểm tra commit hiện tại trên `origin/feat/dms-bai3-quy` (`ed12eac`): hiện nhánh mới có khung starter `src/qc_dms_bai3.py` (chưa triển khai logic `TODO-5` và phần nâng cao Vị trí Bài 3). Đã ghi nhận để thực hiện chạy thử và đối chiếu chéo ngay khi Quý push code hoàn chỉnh.
+### 4. Kiểm chéo `TODO-5` & Vị trí Bài 3 của Nguyễn Công Quý (`2A202603149`)
+Đã kéo `main` mới nhất (`dbb2f4e`, gộp từ nhánh `feat/dms-bai3-quy` commit `b6da8c4`) và kiểm tra trực tiếp 3 tệp `src/qc_dms_bai3.py`, `ket-qua/prompt_ai.md`, `ket-qua/test_prompt_ai_bai3.py`:
+
+- **Kiểm tra code `src/qc_dms_bai3.py`:**
+  - `todo5_bai3_cau_truc`: cài đặt đủ 4 mã `trung_point_id` (xét theo từng `group`), `thieu_skeleton` (đếm theo dòng để tránh cờ nhầm bẫy khẩu trang `CAB-L01-012`), `occ_va_out` (so chuỗi `"1"`), và `dao_trai_phai` (tính trái/phải **theo ảnh** trên các điểm `outside == "0"` có toạ độ hợp lệ).
+  - `tuychon_bai3_vi_tri`: cài đặt đủ `diem_ngoai_hop` (nới biên hộp mặt 5%), `nhay_diem` (ngưỡng > 10% bề rộng mặt, lọc bước quay về ở `f+1` và bỏ qua frame đã lỗi cấu trúc / điểm đã ngoài hộp để tránh cờ trùng), và `thu_tu_doc` (`muc="thap"`, bỏ qua `head == "up"` và giải thích rõ giới hạn camera táp-lô).
+- **Kiểm tra `ket-qua/prompt_ai.md` & chạy `python ket-qua/test_prompt_ai_bai3.py`:**
+  - Prompt đủ 4 phần theo mẫu, chỉ dùng schema và toạ độ giả danh hoá (`syn_*`), không rò rỉ ảnh/video thật.
+  - Chạy trực tiếp `python ket-qua/test_prompt_ai_bai3.py`: **TẤT CẢ ĐẠT** — Bộ SAI **5/5** (`S1`–`S5`), Bộ ĐÚNG **0/5** cờ nhầm (`D1`–`D5`), Điểm cộng SAI **4/4** (`C1`–`C3`, `C7`) và ĐÚNG **0** cờ nhầm (`C4`–`C6`).
+- **Đối chiếu thực tế trên `CAB-L01` và `CAB-B01`:**
+  - `CAB-L01`: bắt đúng 3/3 lỗi Bài 3 bắt buộc (`CAB-L01-004` `dao_trai_phai`, `CAB-L01-007` `trung_point_id`, `CAB-L01-008` `occ_va_out`), 2/2 lỗi điểm cộng (`CAB-L01-002` `nhay_diem`, `CAB-L01-011` `diem_ngoai_hop`), **0 cờ nhầm** ở ca khẩu trang `CAB-L01-012`.
+  - `CAB-B01` (`ket-qua/report_CAB-B01.csv`): phát hiện đủ 6 lỗi Bài 3 khớp `I-029`–`I-034` (`cab_1002` `30-60`, `cab_1005` `200-209`, `cab_1006` `20-80` & `220-230`, `cab_1007` `90-90`, `cab_1001` `180-180`), không sinh cờ nhầm `thu_tu_doc`.
+- **Kết luận kiểm chéo:** **Đạt** (code bám sát guideline Day 21–22, bộ thử AI đầy đủ và có độ tin cậy cao, khớp đồng bộ với phần DMS `TODO-3`/`TODO-4`).
 
 ## Điều rút ra
 
